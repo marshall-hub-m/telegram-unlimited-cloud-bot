@@ -3,7 +3,7 @@ const state = require('../state');
 module.exports = async (ctx) => {
   // Hanya bisa dijalankan di grup/supergrup
   if (ctx.chat.type !== 'supergroup' && ctx.chat.type !== 'group') {
-    return ctx.reply('Perintah /lock hanya bisa digunakan di dalam Grup (Supergroup) dengan fitur Forum (Topics) aktif.');
+    return ctx.reply('The /lock command can only be used in a Group (Supergroup) that has the Forum (Topics) feature enabled.');
   }
 
   // Jika pindah grup, reset topic lama
@@ -16,7 +16,7 @@ module.exports = async (ctx) => {
   state.data.TARGET_GROUP_ID = ctx.chat.id;
   state.save();
   
-  ctx.reply('Memulai proses penguncian grup dan pembuatan topic default... Mohon tunggu.');
+  ctx.reply('Initiating the group locking process and the creation of default topics... Please wait.');
 
   const defaultTopics = ['image', 'video', 'pdf', 'mp3'];
   let createdCount = 0;
@@ -28,7 +28,7 @@ module.exports = async (ctx) => {
         state.data.knownTopics[topicName] = topic.message_thread_id;
         createdCount++;
       } catch (err) {
-        console.error(`Gagal membuat topic ${topicName}:`, err.description);
+        console.error(`Failed to create topic ${topicName}:`, err.description);
         // Jika gagal karena nama sudah ada tapi ID tidak tercatat di bot,
         // user harus mengirim file secara manual pertama kali atau edit json manual.
         // Telegram API tidak mengizinkan list seluruh topik saat ini, jadi YAGNI:
@@ -39,5 +39,5 @@ module.exports = async (ctx) => {
 
   state.save();
 
-  ctx.reply(`Grup berhasil di-lock! 🔒\nBot sekarang akan mengirim semua file ke grup ini.\nTopic baru dibuat: ${createdCount}`);
+  ctx.reply(`Group successfully locked! 🔒\nThe bot will now send all files to this group.\nNew topic created: ${createdCount}`);
 };
