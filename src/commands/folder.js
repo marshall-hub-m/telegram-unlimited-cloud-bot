@@ -3,13 +3,13 @@ const { Markup } = require('telegraf');
 
 const addFolder = async (ctx) => {
   if (!state.data.TARGET_GROUP_ID) {
-    return ctx.reply('Bot belum di-lock ke grup manapun. Silakan gunakan /lock di dalam grup storage Anda terlebih dahulu.');
+    return ctx.reply('The bot has not been locked to any group yet. Please use /lock within your storage group first.');
   }
 
   const text = ctx.message.text.trim();
   const args = text.split(' ');
   if (args.length < 2) {
-    return ctx.reply('Gunakan format: /add <nama_folder>\nContoh: /add univ');
+    return ctx.reply('Use the format: /add <folder_name>\nExample: /add univ');
   }
 
   const folderName = args.slice(1).join(' ').toLowerCase();
@@ -20,8 +20,8 @@ const addFolder = async (ctx) => {
       const topic = await ctx.telegram.createForumTopic(state.data.TARGET_GROUP_ID, folderName);
       state.data.knownTopics[folderName] = topic.message_thread_id;
     } catch (err) {
-      console.error('Gagal membuat topic:', err.description);
-      return ctx.reply(`Gagal membuat folder/topic: ${err.description}`);
+      console.error('Failed to create topic:', err.description);
+      return ctx.reply(`Failed to create folder/topic: ${err.description}`);
     }
   }
 
@@ -34,7 +34,7 @@ const addFolder = async (ctx) => {
   state.save();
 
   ctx.reply(
-    `Mode Folder Aktif: [ ${folderName} ] 📁\nSemua file yang Anda kirim sekarang akan masuk ke topic ini.`,
+    `Active Folder Mode: [ ${folderName} ] 📁\nAll files you send will now go into this topic.`,
     Markup.inlineKeyboard([
       Markup.button.callback('❌ Exit Folder', 'exit_folder')
     ])
@@ -46,18 +46,18 @@ const exitFolder = async (ctx) => {
   if (state.data.userTargetTopics[userId]) {
     delete state.data.userTargetTopics[userId];
     state.save();
-    const msg = 'Anda telah keluar dari Mode Folder. Routing kembali normal (otomatis ke image/video/pdf/mp3).';
+    const msg = 'You have exited Folder Mode. Routing has returned to normal (automatically directing to images/videos/PDFs/MP3s).';
     
     // Jika dari callback query (tombol)
     if (ctx.callbackQuery) {
-      await ctx.answerCbQuery('Keluar dari folder.').catch(() => {});
+      await ctx.answerCbQuery('Exit the folder.').catch(() => {});
       await ctx.editMessageText(msg).catch(() => {});
     } else {
       await ctx.reply(msg).catch(() => {});
     }
   } else {
-    if (ctx.callbackQuery) await ctx.answerCbQuery('Tidak sedang dalam mode folder.').catch(() => {});
-    else await ctx.reply('Anda sedang tidak berada di Mode Folder manapun.').catch(() => {});
+    if (ctx.callbackQuery) await ctx.answerCbQuery('Not in folder mode.').catch(() => {});
+    else await ctx.reply('You are not currently in any Folder Mode.').catch(() => {});
   }
 };
 
