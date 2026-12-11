@@ -25,11 +25,11 @@ module.exports = (ctx) => {
   const msg = 
     `*📊 DASHBOARD UNLI-STORAGE* 📊\n\n` +
     `*Status Bot:* ${targetGroup}\n` +
-    `*Total Kapasitas Terpakai:* ${storageUsed}\n` +
-    `*Total Dokumen Masuk:* ${totalFiles} File\n` +
+    `*Total Used Capacity:* ${storageUsed}\n` +
+    `*Total Incoming Documents:* ${totalFiles} File\n` +
     `*Total Topic / Folder:* ${folders} Folder\n\n` +
     
-    `*📂 Rincian Tipe File:*\n` +
+    `*📂 File Type Details:*\n` +
     `🖼️ Images  : ${stats.image || 0}\n` +
     `🎥 Videos  : ${stats.video || 0}\n` +
     `🎵 Audio/MP3: ${stats.mp3 || 0}\n` +
