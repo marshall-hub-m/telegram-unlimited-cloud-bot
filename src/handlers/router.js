@@ -8,7 +8,7 @@ let queuePromise = Promise.resolve();
 
 module.exports = async (ctx) => {
   if (!state.data.TARGET_GROUP_ID) {
-    return ctx.reply('Bot belum di-lock ke grup manapun. Gunakan /lock di grup tujuan.');
+    return ctx.reply('The bot is not yet locked to any group. Use /lock in the target group.');
   }
 
   const userId = String(ctx.from.id);
