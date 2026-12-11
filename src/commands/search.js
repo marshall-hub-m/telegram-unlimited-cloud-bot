@@ -37,10 +37,10 @@ async function startSearch(ctx) {
   
   const years = [...new Set(files.map(f => getParts(f.timestamp).y))].sort((a,b) => b-a);
   const buttons = years.map(y => [Markup.button.callback(String(y), `src_y_${y}`)]);
-  buttons.push([Markup.button.callback('Lanjut (Semua Tahun)', 'src_skip_y')]);
-  buttons.push([Markup.button.callback('❌ Batal', 'src_cancel')]);
+  buttons.push([Markup.button.callback('Next (All Years)', 'src_skip_y')]);
+  buttons.push([Markup.button.callback('❌ Cancelled', 'src_cancel')]);
   
-  const text = 'Pilih Tahun:';
+  const text = 'Select Year:';
   if (ctx.callbackQuery) {
     ctx.deleteMessage().catch(()=>{});
     ctx.answerCbQuery().catch(()=>{});
@@ -56,7 +56,7 @@ async function askMonth(ctx) {
   
   let buttons = [];
   let row = [];
-  const monthNames = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   months.forEach(m => {
     row.push(Markup.button.callback(monthNames[m-1], `src_m_${m}`));
     if(row.length === 3) { buttons.push(row); row = []; }
@@ -85,11 +85,11 @@ async function askDate(ctx) {
   });
   if(row.length > 0) buttons.push(row);
   
-  buttons.push([Markup.button.callback('Lihat Hasil', 'src_result')]);
-  buttons.push([Markup.button.callback('Lanjut (Pilih Semua Tanggal)', 'src_skip_d')]);
-  buttons.push([Markup.button.callback('❌ Batal', 'src_cancel')]);
+  buttons.push([Markup.button.callback('See Results', 'src_result')]);
+  buttons.push([Markup.button.callback('Continue (Select All Dates)', 'src_skip_d')]);
+  buttons.push([Markup.button.callback('❌ Cancelled', 'src_cancel')]);
   
-  await ctx.editMessageText(`Bulan terpilih: ${session.m || 'Semua'}\nPilih Tanggal:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
+  await ctx.editMessageText(`Selected month: ${session.m || 'All'}\nSelect Date:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
   return ctx.answerCbQuery().catch(()=>{});
 }
 
@@ -104,11 +104,11 @@ async function askType(ctx) {
     buttons.push([Markup.button.callback(String(t).toUpperCase(), `src_t_${t}`)]);
   });
   
-  buttons.push([Markup.button.callback('Lihat Hasil', 'src_result')]);
-  buttons.push([Markup.button.callback('Lanjut (Pilih Semua Tipe)', 'src_skip_t')]);
-  buttons.push([Markup.button.callback('❌ Batal', 'src_cancel')]);
+  buttons.push([Markup.button.callback('See Results', 'src_result')]);
+  buttons.push([Markup.button.callback('Continue (Select All Types)', 'src_skip_t')]);
+  buttons.push([Markup.button.callback('❌ Cancelled', 'src_cancel')]);
   
-  await ctx.editMessageText(`Tanggal terpilih: ${session.d || 'Semua'}\nPilih Tipe File:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
+  await ctx.editMessageText(`Selected date: ${session.d || 'All'}\nSelect File Type:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
   return ctx.answerCbQuery().catch(()=>{});
 }
 
@@ -123,11 +123,11 @@ async function askFolder(ctx) {
     buttons.push([Markup.button.callback(`📂 ${f}`, `src_f_${f}`)]);
   });
   
-  buttons.push([Markup.button.callback('Lihat Hasil', 'src_result')]);
-  buttons.push([Markup.button.callback('Lanjut (Semua Folder)', 'src_skip_f')]);
-  buttons.push([Markup.button.callback('❌ Batal', 'src_cancel')]);
+  buttons.push([Markup.button.callback('See Results', 'src_result')]);
+  buttons.push([Markup.button.callback('Continue (All Folders)', 'src_skip_f')]);
+  buttons.push([Markup.button.callback('❌ Cancelled', 'src_cancel')]);
   
-  await ctx.editMessageText(`Tipe terpilih: ${session.t || 'Semua'}\nPilih Folder:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
+  await ctx.editMessageText(`Selected type: ${session.t || 'All'}\nSelect Folder:`, Markup.inlineKeyboard(buttons)).catch(()=>{});
   return ctx.answerCbQuery().catch(()=>{});
 }
 
@@ -138,7 +138,7 @@ async function showResult(ctx) {
   searchSessions.delete(ctx.from.id); // Clear memory
   
   if (files.length === 0) {
-    await ctx.editMessageText('Tidak ditemukan file dengan filter tersebut.').catch(()=>{});
+    await ctx.editMessageText('No files found with that filter.').catch(()=>{});
     return ctx.answerCbQuery().catch(()=>{});
   }
 
@@ -150,7 +150,7 @@ async function showResult(ctx) {
   await ctx.answerCbQuery().catch(()=>{});
 
   let messageChunks = [];
-  let currentChunk = `**Hasil Pencarian (${files.length} file):**\n\n`;
+  let currentChunk = `**Search Results (${files.length} file):**\n\n`;
 
   files.forEach((f, idx) => {
     const d = new Date(f.timestamp);
@@ -192,7 +192,7 @@ const actionHandlers = [
   { match: /^src_result$/, handle: async (ctx) => { return showResult(ctx); } },
   { match: /^src_cancel$/, handle: async (ctx) => {
       searchSessions.delete(ctx.from.id);
-      await ctx.editMessageText('Pencarian dibatalkan.').catch(()=>{});
+      await ctx.editMessageText('The search has been cancelled.).catch(()=>{});
       return ctx.answerCbQuery().catch(()=>{});
   }}
 ];
